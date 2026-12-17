@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Continuité — Animations de mathématiques</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101827;--panel:#192438;--ink:#f4f7fc;--muted:#a9b6ca;--line:#35445c;--cyan:#56d5f5}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+    main{max-width:1180px;margin:auto;padding:36px 24px 48px}.eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+    h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:8px 0 12px}p{margin:8px 0 20px;color:var(--muted)}
+    .stage{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+    video,.stage img{display:block;width:100%;height:100%;object-fit:contain}.stage [hidden]{display:none}
+    .stage:fullscreen{border:0;border-radius:0;width:100vw;height:100vh;aspect-ratio:auto}
+    .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 22px}
+    button,select,.download{font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line);border-radius:9px;padding:10px 15px;background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer}
+    button:hover,.download:hover{border-color:var(--cyan)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+    .primary{background:var(--cyan);color:var(--bg);border-color:var(--cyan);font-weight:700}.speed{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+    .note{border-left:3px solid #ffbf69;padding:2px 0 2px 18px;font-size:16px}.note strong{color:var(--ink)}
+    details{border-top:1px solid var(--line);padding-top:17px;margin-top:24px;color:var(--muted)}summary{cursor:pointer;color:var(--ink)}
+    .downloads{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}footer{margin-top:32px;font-size:13px;color:var(--muted)}
+    @media(max-width:600px){main{padding:24px 12px}.controls{gap:8px}button,.download{padding:9px 11px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Terminale · Continuité</div>
+  <h1>Une limite, une image… deux valeurs</h1>
+  <p>Les limites à gauche et à droite sont égales. Cela suffit-il pour que la fonction soit continue en 0 ?</p>
+  <div class="stage" id="stage">
+    <video id="video" controls playsinline preload="metadata" poster="images/continuite_depart.png" aria-label="Animation : limite égale à 0 et image égale à 2">
+      <source src="videos/continuite_image_differente.mp4" type="video/mp4">
+      Votre navigateur ne prend pas en charge cette vidéo. Utilisez le lien de téléchargement ci-dessous.
+    </video>
+    <img id="bilan" src="images/continuite_bilan.png" alt="Bilan : les deux limites valent 0, tandis que f(0) vaut 2. La fonction n’est pas continue en 0." hidden>
+  </div>
+  <div class="controls">
+    <button class="primary" id="replay" type="button">Lire / Rejouer</button>
+    <button id="show-bilan" type="button" aria-pressed="false">Afficher le bilan</button>
+    <button id="fullscreen" type="button">Plein écran</button>
+    <label class="speed">Vitesse <select id="speed" aria-label="Vitesse de lecture"><option value="0.5">× 0,5</option><option value="1" selected>× 1</option></select></label>
+  </div>
+  <p class="note"><strong>f(x) = x² pour x ≠ 0 et f(0) = 2, sur [−2 ; 2].</strong><br>
+    Le point plein indique l’image f(0). Les crochets repèrent le point (0 ; 0) exclu de la parabole.</p>
+  <details>
+    <summary>Pour expliquer et réutiliser</summary>
+    <p>L’animation dure 5 secondes. La lecture s’arrête sur le bilan. Les points mobiles s’approchent de 0 des deux côtés sans atteindre le point exclu ; ils disparaissent avant l’affichage des limites.</p>
+    <p>Le repère est orthonormé. Les petits carreaux valent 0,5 unité. Seul x = 0 est exclu de la règle x² : le léger écart entre les crochets sert à rendre cette exclusion visible.</p>
+    <p>Pour utiliser cette page sans connexion, téléchargez et décompressez l’archive complète, puis ouvrez le fichier <code>docs/index.html</code>.</p>
+  </details>
+  <div class="downloads">
+    <a class="download" href="videos/continuite_image_differente.mp4" download>Télécharger la vidéo</a>
+    <a class="download" href="images/continuite_bilan.png" download>Télécharger le bilan</a>
+  </div>
+  <footer>Animation réalisée avec Manim Community · Sans son · Lecture manuelle</footer>
+</main>
+<script>
+  const video=document.getElementById('video');
+  const bilan=document.getElementById('bilan');
+  const toggle=document.getElementById('show-bilan');
+  const stage=document.getElementById('stage');
+  function showBilan(show){video.pause();video.hidden=show;bilan.hidden=!show;toggle.setAttribute('aria-pressed',String(show));toggle.textContent=show?'Revenir à la vidéo':'Afficher le bilan';}
+  document.getElementById('replay').addEventListener('click',async()=>{showBilan(false);video.currentTime=0;try{await video.play();}catch(e){video.controls=true;}});
+  toggle.addEventListener('click',()=>showBilan(bilan.hidden));
+  document.getElementById('speed').addEventListener('change',e=>{video.playbackRate=Number(e.target.value);});
+  const full=document.getElementById('fullscreen');
+  if(!stage.requestFullscreen)full.hidden=true;
+  full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen();}catch(e){full.textContent='Utiliser le plein écran du lecteur';}});
+</script>
+</body>
+</html>
